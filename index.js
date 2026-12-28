@@ -1,5 +1,6 @@
 const inputBox = document.getElementById("input-box");
 const listContainer = document.getElementById("task-list");
+const finishedListContainer = document.getElementById("finished-task-list");
 
 
 function addTask() {
@@ -8,7 +9,7 @@ function addTask() {
         return;
     }
     const li = document.createElement("li");
-    li.innerHTML = `<input type="checkbox" onclick="toggleTask(event)" /> <span class="task-text">${task}</span> <button onclick="deleteTask(event)">Delete</button> <button onclick="editTask(event)">Edit</button>`;
+    li.innerHTML = `<input type="checkbox" onchange="toggleTask(event)" /> <span class="task-text">${task}</span> <button onclick="deleteTask(event)">Delete</button> <button onclick="editTask(event)">Edit</button>`;
     listContainer.appendChild(li);
     inputBox.value = "";
 }
@@ -24,12 +25,25 @@ function editTask(event) {
         return;
     }
     const li = event.target.parentElement;
-    li.innerHTML = `<input type="checkbox" onclick="toggleTask(event)" /> <span class="task-text">${newTask}</span> <button onclick="deleteTask(event)">Delete</button> <button onclick="editTask(event)">Edit</button>`;
+    li.innerHTML = `<input type="checkbox" onchange="toggleTask(event)" /> <span class="task-text">${newTask}</span> <button onclick="deleteTask(event)">Delete</button> <button onclick="editTask(event)">Edit</button>`;
     li.classList.remove("checked")
 }
 
 function toggleTask(event) {
     const li = event.target.parentElement;
-    li.classList.toggle("checked");
-
+    if (event.target.checked) {
+        li.classList.add("checked");
+        finishedListContainer.appendChild(li);
+        const editButton = li.querySelector("button[onclick^='editTask']");
+        if (editButton) {
+            editButton.remove();
+        }
+    } else {
+        li.classList.remove("checked");
+        listContainer.appendChild(li);
+        const editButton = li.querySelector("button[onclick^='editTask']");
+        if (!editButton) {
+            li.insertAdjacentHTML("beforeend", `<button onclick="editTask(event)">Edit</button>`);
+        }
+    }
 }
